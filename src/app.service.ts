@@ -11,6 +11,7 @@ export interface HealthCheckResponse {
     description: string;
   };
   environment: {
+    ambient: string;
     nodeVersion: string;
     platform: string;
     uptime: number;
@@ -19,7 +20,7 @@ export interface HealthCheckResponse {
 
 @Injectable()
 export class AppService {
-  private packageJson: any;
+  private packageJson: Record<string, string>;
 
   constructor() {
     this.loadPackageJson();
@@ -29,9 +30,15 @@ export class AppService {
     try {
       const packagePath = resolve(__dirname, '../package.json');
       const packageContent = readFileSync(packagePath, 'utf-8');
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       this.packageJson = JSON.parse(packageContent);
     } catch (error) {
-      this.packageJson = { name: 'nestjs-auth-rbac-jwt', version: 'unknown' };
+      console.error('Error loading package.json:', error);
+      this.packageJson = {
+        name: 'nestjs-auth-rbac-jwt',
+        version: 'unknown',
+        description: '',
+      };
     }
   }
 
@@ -45,6 +52,7 @@ export class AppService {
         description: this.packageJson.description || '',
       },
       environment: {
+        ambient: process.env.NODE_ENV || 'development',
         nodeVersion: process.version,
         platform: process.platform,
         uptime: process.uptime(),
